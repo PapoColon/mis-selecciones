@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Mis Selecciones - Papo Colon</title>
+
+<style>
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f2f2f2;
+    margin: 0;
+    padding: 20px;
+}
+
+.contenedor {
+    max-width: 1100px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.bienvenida {
+    text-align: center;
+    padding: 20px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    background-color: #eeeeee;
+}
+
+.bienvenida h1 {
+    margin: 0 0 10px 0;
+    font-size: 28px;
+}
+
+.bienvenida h2 {
+    margin: 5px 0 15px 0;
+    font-size: 22px;
+}
+
+.bienvenida p {
+    font-size: 18px;
+    margin: 8px 0;
+}
+
+.suerte {
+    font-weight: bold;
+    font-size: 20px;
+}
+
+h2 {
+    margin-top: 25px;
+}
+
+input {
+    padding: 8px;
+    font-size: 16px;
+    width: 75px;
+    box-sizing: border-box;
+}
+
+input.numero {
+    width: 100px;
+}
+
+.entrada {
+    display: grid;
+    grid-template-columns: 70px 100px repeat(6, 75px);
+    gap: 6px;
+    margin: 8px 0;
+    align-items: center;
+}
+
+.encabezado {
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+button {
+    padding: 10px 15px;
+    margin: 8px 5px;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 6px;
+    border: 1px solid #999;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: center;
+}
+
+th {
+    background-color: #ddd;
+}
+
+.resultado {
+    margin-top: 25px;
+}
+
+.oculto {
+    display: none;
+}
+
+.error {
+    color: red;
+    font-weight: bold;
+}
+
+@media (max-width: 800px) {
+
+    .contenedor {
+        overflow-x: auto;
+    }
+
+    .entrada {
+        width: 750px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+<!-- ============================= -->
+<!-- MENSAJE DE BIENVENIDA -->
+<!-- ============================= -->
+
+<div class="bienvenida">
+
+    <h1>🏇 BIENVENIDO A MIS SELECCIONES 🏇</h1>
+
+    <h2>Papo Colon</h2>
+
+    <p>
+        Podrás hacer jugadas de
+        <strong>Exacta, Quiniela y Trifecta</strong>.
+    </p>
+
+    <p class="suerte">
+        🍀 ¡Suerte! 🍀
+    </p>
+
+</div>
+
+
+<h2>ORDENADOR DE CIFRAS V2</h2>
+
+<p>
+Introduce cada número de 3 cifras y sus valores R y C.
+Los valores R3, R2, R1, C3, C2 y C1 son solamente información.
+El programa no hace ningún cálculo con ellos.
+</p>
+
+
+<label>
+Cantidad de datos:
+</label>
+
+<input
+    type="number"
+    id="cantidad"
+    value="5"
+    min="1"
+    max="100"
+>
+
+<button onclick="crearEntradas()">
+CREAR ENTRADAS
+</button>
+
+
+<div id="entradas"></div>
+
+<div id="mensaje" class="error"></div>
+
+
+<button
+    id="procesar"
+    class="oculto"
+    onclick="procesar()">
+
+PROCESAR
+
+</button>
+
+
+<button
+    id="nueva"
+    class="oculto"
+    onclick="nuevaEntrada()">
+
+NUEVA ENTRADA
+
+</button>
+
+
+<!-- ============================= -->
+<!-- PRIMER RESULTADO -->
+<!-- ============================= -->
+
+<div
+    id="resultado1"
+    class="resultado oculto">
+
+<h2>
+1. Número completo — menor a mayor
+</h2>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Entrada</th>
+<th>Número</th>
+<th>R3</th>
+<th>R2</th>
+<th>R1</th>
+<th>C3</th>
+<th>C2</th>
+<th>C1</th>
+
+</tr>
+
+</thead>
+
+<tbody id="tabla1"></tbody>
+
+</table>
+
+</div>
+
+
+<!-- ============================= -->
+<!-- SEGUNDO RESULTADO -->
+<!-- ============================= -->
+
+<div
+    id="resultado2"
+    class="resultado oculto">
+
+<h2>
+2. Último dígito — menor a mayor
+</h2>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Entrada</th>
+<th>Número</th>
+<th>Último</th>
+<th>R3</th>
+<th>R2</th>
+<th>R1</th>
+<th>C3</th>
+<th>C2</th>
+<th>C1</th>
+
+</tr>
+
+</thead>
+
+<tbody id="tabla2"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+
+<script>
+
+
+function crearEntradas() {
+
+    let cantidad =
+        parseInt(
+            document.getElementById("cantidad").value
+        );
+
+    let contenedor =
+        document.getElementById("entradas");
+
+    let mensaje =
+        document.getElementById("mensaje");
+
+    mensaje.innerHTML = "";
+
+    contenedor.innerHTML = "";
+
+
+    if (cantidad < 1 || cantidad > 100) {
+
+        mensaje.innerHTML =
+            "La cantidad debe estar entre 1 y 100.";
+
+        return;
+    }
+
+
+    /* ENCABEZADOS */
+
+    let encabezado =
+        document.createElement("div");
+
+    encabezado.className =
+        "entrada encabezado";
+
+    encabezado.innerHTML =
+
+        "<div>Entrada</div>" +
+        "<div>Número</div>" +
+        "<div>R3</div>" +
+        "<div>R2</div>" +
+        "<div>R1</div>" +
+        "<div>C3</div>" +
+        "<div>C2</div>" +
+        "<div>C1</div>";
+
+    contenedor.appendChild(encabezado);
+
+
+    /* CREAR ENTRADAS */
+
+    for (let i = 1; i <= cantidad; i++) {
+
+        let div =
+            document.createElement("div");
+
+        div.className =
+            "entrada";
+
+        div.innerHTML =
+
+            "<div>" +
+            i +
+            "</div>" +
+
+            '<input class="numero" ' +
+            'type="number" min="100" max="999" ' +
+            'placeholder="Número">' +
+
+            '<input class="r3" type="text">' +
+            '<input class="r2" type="text">' +
+            '<input class="r1" type="text">' +
+
+            '<input class="c3" type="text">' +
+            '<input class="c2" type="text">' +
+            '<input class="c1" type="text">';
+
+
+        contenedor.appendChild(div);
+    }
+
+
+    document
+        .getElementById("procesar")
+        .classList.remove("oculto");
+
+
+    document
+        .getElementById("nueva")
+        .classList.remove("oculto");
+
+}
+
+
+function obtenerDatos() {
+
+    let filas =
+        document.querySelectorAll(
+            "#entradas .entrada:not(.encabezado)"
+        );
+
+    let datos = [];
+
+
+    for (let i = 0; i < filas.length; i++) {
+
+        let fila = filas[i];
+
+        let numero =
+            parseInt(
+                fila.querySelector(".numero").value
+            );
+
+
+        if (
+            isNaN(numero) ||
+            numero < 100 ||
+            numero > 999
+        ) {
+
+            throw new Error(
+                "La entrada " +
+                (i + 1) +
+                " debe tener 3 cifras."
+            );
+
+        }
+
+
+        datos.push({
+
+            id: i + 1,
+
+            numero: numero,
+
+            r3: fila.querySelector(".r3").value,
+            r2: fila.querySelector(".r2").value,
+            r1: fila.querySelector(".r1").value,
+
+            c3: fila.querySelector(".c3").value,
+            c2: fila.querySelector(".c2").value,
+            c1: fila.querySelector(".c1").value
+
+        });
+
+    }
+
+
+    return datos;
+
+}
+
+
+function crearFila(x, mostrarUltimo) {
+
+    let fila = "<tr>";
+
+    fila += "<td>" + x.id + "</td>";
+
+    fila += "<td>" + x.numero + "</td>";
+
+
+    if (mostrarUltimo) {
+
+        fila +=
+            "<td>" +
+            (x.numero % 10) +
+            "</td>";
+
+    }
+
+
+    fila += "<td>" + x.r3 + "</td>";
+    fila += "<td>" + x.r2 + "</td>";
+    fila += "<td>" + x.r1 + "</td>";
+
+    fila += "<td>" + x.c3 + "</td>";
+    fila += "<td>" + x.c2 + "</td>";
+    fila += "<td>" + x.c1 + "</td>";
+
+    fila += "</tr>";
+
+    return fila;
+
+}
+
+
+function procesar() {
+
+    let mensaje =
+        document.getElementById("mensaje");
+
+    mensaje.innerHTML = "";
+
+
+    try {
+
+        let datos =
+            obtenerDatos();
+
+
+        /*
+        PRIMER ORDENAMIENTO
+        NÚMERO COMPLETO
+        MENOR A MAYOR
+        */
+
+        let completo =
+            [...datos].sort(function(a, b) {
+
+                if (a.numero != b.numero) {
+
+                    return a.numero - b.numero;
+
+                }
+
+                return a.id - b.id;
+
+            });
+
+
+        document.getElementById("tabla1").innerHTML = "";
+
+
+        completo.forEach(function(x) {
+
+            document.getElementById("tabla1")
+                .innerHTML +=
+                crearFila(x, false);
+
+        });
+
+
+        /*
+        SEGUNDO ORDENAMIENTO
+        ÚLTIMO DÍGITO
+        MENOR A MAYOR
+        */
+
+        let ultimo =
+            [...datos].sort(function(a, b) {
+
+                let u1 =
+                    a.numero % 10;
+
+                let u2 =
+                    b.numero % 10;
+
+
+                if (u1 != u2) {
+
+                    return u1 - u2;
+
+                }
+
+                return a.id - b.id;
+
+            });
+
+
+        document.getElementById("tabla2").innerHTML = "";
+
+
+        ultimo.forEach(function(x) {
+
+            document.getElementById("tabla2")
+                .innerHTML +=
+                crearFila(x, true);
+
+        });
+
+
+        document
+            .getElementById("resultado1")
+            .classList.remove("oculto");
+
+
+        document
+            .getElementById("resultado2")
+            .classList.remove("oculto");
+
+    }
+
+
+    catch(error) {
+
+        mensaje.innerHTML =
+            error.message;
+
+    }
+
+}
+
+
+function nuevaEntrada() {
+
+    document
+        .getElementById("resultado1")
+        .classList.add("oculto");
+
+    document
+        .getElementById("resultado2")
+        .classList.add("oculto");
+
+    document
+        .getElementById("mensaje")
+        .innerHTML = "";
+
+}
+
+</script>
+
+</body>
+</html>
